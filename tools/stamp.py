@@ -15,9 +15,9 @@ s, b = re.subn(r"l\.href = f(?: \+ '\?v=\d+')?;", f"l.href = f + '?v={n}';", s)
 if not re.search(rf'\?v={n}\b', s) or a != b:
     sys.exit('сценарийлер табылмады')
 js = '''<script id="ver">
-// Телефон ескі бетті сақтап қалса, жаңасын өзі ашады. Шайқас үстінде ешқашан қайта жүктемейді
+// Телефон ескі бетті сақтап қалса, жаңасын өзі ашады. Шайқас үстінде не бірге ойнағанда ешқашан қайта жүктемейді
 (function () {
-const V = %d, idle = () => { const t = document.getElementById('title'); return !t || !!document.getElementById('load') || t.classList.contains('on'); };
+const V = %d, idle = () => { if (window.Net && Net.n) return false; const t = document.getElementById('title'); return !t || !!document.getElementById('load') || t.classList.contains('on'); };
 async function check() { try { const r = await fetch('v.json?' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.json()).v; if (!(v > V) || !idle() || sessionStorage.getItem('ver') === String(v)) return; sessionStorage.setItem('ver', v); const q = new URLSearchParams(location.search); q.set('v', v); location.replace(location.pathname + '?' + q + location.hash); } catch {} }
 check(); document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); }); addEventListener('pageshow', e => { if (e.persisted) check(); });
 })();
