@@ -50,5 +50,5 @@ async function open(from, k) { back = from || back || (() => O.show('title')); c
 function init(o) { O = o; cv = $('#kc_'); x = cv.getContext('2d'); SP = document.createElement('canvas'); SP.width = SP.height = 128; { const y = SP.getContext('2d'), g = y.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, '#fffbe8'); g.addColorStop(.07, '#fff0b8'); g.addColorStop(.16, '#ffc24ccc'); g.addColorStop(.42, '#ff9a2a3a'); g.addColorStop(1, '#ff8a1a00'); y.fillStyle = g; y.fillRect(0, 0, 128, 128); }
   cv.onclick = e => { const m = me; if (!m || !m.D || m.f) return; const c = m.c, u = (e.clientX - c.u) / c.z + c.x, v = (e.clientY - c.v) / c.z + c.y; let k = REG.findIndex(R => R.city && Math.hypot(u - R.x, v - R.y) * c.z < 16); if (k < 0) k = REG.findIndex(R => inside(R, u, v)); if (k < 0) { if (m.s != null) { Snd.play('click'); go(null); } return; } if (k !== m.s) { Snd.play('click'); go(k); } };
   addEventListener('keydown', e => { if (e.key === 'Escape' && me && $('#kzm').classList.contains('on')) { if (me.s != null) go(null); else $('#kbk').click(); } }); addEventListener('resize', () => { if (me) { me.z0 = fit(null).z; } }); setTimeout(sync, 9000); addEventListener('online', sync); }
-window.KMap = { init, open, sync, draw, proj, get cur() { return me; } };
+window.KMap = { db, init, open, sync, draw, proj, get cur() { return me; } };
 })();

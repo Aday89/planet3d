@@ -37,7 +37,7 @@ void main(){vec2 q=p;float n1=n(q*.011),n2=n(q*.045),n3=n(q*.0035);
 const VS2 = `#version 300 es
 in vec2 a;in vec2 u;in vec4 k;in vec4 m;out vec2 U;out vec4 kk;out vec4 mm;uniform vec4 c;void main(){gl_Position=vec4((a.x-c.x)/c.z,-(a.y-c.y)/c.w,0,1);U=u;kk=k;mm=m;}`;
 const FS2 = `#version 300 es
-precision mediump float;in vec2 U;in vec4 kk;in vec4 mm;out vec4 o;uniform sampler2D A,B,C,D;void main(){vec4 x=mm.y<.17?texture(A,U):mm.y<.5?texture(B,U):mm.y<.83?texture(C,U):texture(D,U);vec3 r=mix(x.rgb*kk.rgb,vec3(x.a),mm.x);o=vec4(r,x.a)*kk.a;o.a*=1.-mm.z;}`;
+precision mediump float;in vec2 U;in vec4 kk;in vec4 mm;out vec4 o;uniform sampler2D A,B,C,D;void main(){vec4 x=mm.y<.17?texture(A,U):mm.y<.5?texture(B,U):mm.y<.83?texture(C,U):texture(D,U);vec3 r=mix(x.rgb*kk.rgb,vec3(x.a),mm.x);r=mm.w>.9?kk.rgb*x.a:mix(r,vec3(dot(r,vec3(.3,.55,.15))),mm.w);o=vec4(r,x.a)*kk.a;o.a*=1.-mm.z;}`;
 // ---------- екінші деңгей: тасқын. Су деңгейі физикадан, жағасы биіктік картасынан шығады
 const FS3 = FS.slice(0, FS.indexOf('float fld(')).replace('uniform sampler2D L,G,R;', 'uniform sampler2D L,G,R,Hh,Zz,Im;uniform float melt,tint,mud;uniform vec4 rs;') + `
 void main(){vec2 q=p,s=vec2(${W}.,${H}.);float n1=n(q*.011),n2=n(q*.045),n3=n(q*.0035);vec2 uv=q/s;
@@ -46,8 +46,8 @@ void main(){vec2 q=p,s=vec2(${W}.,${H}.);float n1=n(q*.011),n2=n(q*.045),n3=n(q*
  vec3 br=mix(C(0xc79b62),C(0xb98c55),smoothstep(.45,.5,n1));br=mix(br,C(0xd8b27a),smoothstep(.62,.66,n2)*.6);
  vec3 gr=mix(C(0x9ccb55),C(0x86bd48),smoothstep(.48,.52,n1));gr=mix(gr,C(0xb4db6b),smoothstep(.66,.69,n2)*.55);gr=mix(gr,C(0x72ab3f),smoothstep(.60,.63,n(q*.006+9.))*.5);
  float e=smoothstep(.445,.465,g);vec3 c=mix(br,gr,e);c=mix(c,C(0x5f9438),smoothstep(.435,.45,g)*(1.-smoothstep(.485,.50,g))*.8);
- float sn=n(q*.0062+3.)*.6+n1*.3+n2*.12+(z-1.)*.10,sk=.52+melt*.42;float so=smoothstep(sk,sk+.012,sn);c=mix(c,C(0x8a7350),smoothstep(sk-.02,sk-.008,sn)*(1.-so)*.55);c=mix(c,mix(C(0xf4fbff),C(0xd5e9f7),smoothstep(.5,.53,n2)),so);
- if(tint>0.){vec3 im=texture(Im,uv).rgb;float lu=dot(im,vec3(.3,.5,.2));lu=floor(lu*7.+n2*.8)/7.;c*=mix(vec3(1),clamp(vec3(.62)+lu*.85+(im-dot(im,vec3(.333)))*.9,.55,1.4),tint*(1.-so*.7));}
+ float sn=n(q*.0062+3.)*.6+n1*.3+n2*.12+(z-1.)*.10,sk=.52+melt*.42;float so=smoothstep(sk,sk+.012,sn);c=mix(c,C(0x8a7350),smoothstep(sk-.02,sk-.008,sn)*(1.-so)*.55);c=mix(c,mix(C(0xf1f7fb),C(0xe3eef6),smoothstep(.40,.64,n2)),so);
+ if(tint>0.){vec3 im=texture(Im,uv).rgb;float lu=dot(im,vec3(.3,.5,.2));lu=floor(lu*7.+n2*.8)/7.;c*=mix(vec3(1),clamp(vec3(.62)+lu*.85+(im-dot(im,vec3(.333)))*.9,.55,1.4),tint*(1.-so*.88));}
  float sh=clamp((z-zl)*1.15,-.5,.5);sh=floor(sh*7.+.5)/7.;c*=1.+sh*.62;
  float D=hd.r-z+(n2-.5)*.035+sin(t*1.6+q.x*.02+q.y*.016)*.006;D=min(D,hd.g*3.2-.03);
  if(D>0.){float cl=1.-smoothstep(1.02,1.3,length((q-rs.xy)/rs.zw));vec2 v=vo(q*.0125+vec2(sin(t*.25),t*.10));
@@ -108,7 +108,7 @@ let fw; G.ready = 0;
 G.full = () => fw || (fw = (async () => { const Z = [1486910, 1481448, 2307334, 2306504], M = [], T4 = []; Z.forEach((z, i) => Boot.on(`img/atlas${i}.webp`, 0, z)); const js = await Boot.json("img/atlas.json", 72835); for (let i = 0; i < 4; i++) M.push(await Boot.img(`img/atlas${i}.webp`, Z[i])); for (const m of M) { T4.push(up(10, m)); await new Promise(r => setTimeout(r, 40)); } [3, 4, 5, 8].forEach((u, i) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, T4[i]); }); at = js; G.at = js; G.imgs = M; G.ready = 1; })().catch(e => { fw = 0; throw e; }));
 // карта ауысқанда биіктік пен спутник реңін жаңарту
 G.terrain = im => { const zw = 480, zh = 352, zd = new Float32Array(zw * zh); for (let j = 0; j < zh; j++) for (let i = 0; i < zw; i++) zd[j * zw + i] = Tas.height((i + .5) / zw * W, (j + .5) / zh * H); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.activeTexture(gl.TEXTURE6); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, zw, zh, 0, gl.RED, gl.FLOAT, zd); G.tint = im ? .5 : 0; if (im) { const c = document.createElement('canvas'); c.width = 192; c.height = 141; const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(im, 0, 0, 192, 141); im = c; gl.activeTexture(gl.TEXTURE9); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); } };
-G.resize = () => { const r = Math.min(devicePixelRatio || 1, G.q || 2), w = cv.clientWidth, h = cv.clientHeight; cv.width = Math.round(w * r); cv.height = Math.round(h * r); G.vw = w; G.vh = h; G.base = Math.max(Math.min(h / 800, w / 1050), Math.min(h, w) / 800, .62); };
+G.resize = () => { const r = Math.min(devicePixelRatio || 1, G.q || 3), w = cv.clientWidth, h = cv.clientHeight; cv.width = Math.round(w * r); cv.height = Math.round(h * r); G.vw = w; G.vh = h; G.base = Math.max(Math.min(h / 800, w / 1050), Math.min(h, w) / 800, .62); };
 G.scale = () => G.base * G.cam.z;
 G.toScreen = (x, y) => { const s = G.scale(); return [(x - G.cam.x) * s + G.vw / 2, (y - G.cam.y) * s + G.vh / 2]; };
 G.toWorld = (x, y) => { const s = G.scale(); return [(x - G.vw / 2) / s + G.cam.x, (y - G.vh / 2) / s + G.cam.y]; };
@@ -116,7 +116,7 @@ G.has = n => at.f[n];
 // n — сурет аты; s — масштаб; o: {sx,sy,rot,a,c:[r,g,b],flash,flip,add,mid}
 G.draw = (n, x, y, s = 1, o) => { const f = at.f[n]; if (!f || G.n >= MAXQ) return; o = o || NO; const k = s / at.k, sx = k * (o.sx || 1) * (o.flip ? -1 : 1), sy = k * (o.sy || 1), ax = o.mid ? f[2] / 2 : f[4], ay = o.mid ? f[3] / 2 : f[5], S = at.s[f[6]], b = G.n * 24, B = G.n * 96;
   const x0 = -ax * sx, x1 = (f[2] - ax) * sx, y0 = -ay * sy, y1 = (f[3] - ay) * sy, c = Math.cos(o.rot || 0), q = Math.sin(o.rot || 0), u0 = f[0] / S[0], u1 = (f[0] + f[2]) / S[0], v0 = f[1] / S[1], v1 = (f[1] + f[3]) / S[1], cl = o.c || WH, al = 255 * (o.a == null ? 1 : Math.max(0, Math.min(1, o.a)));
-  const X = [x0, x1, x1, x0], Y = [y0, y0, y1, y1], U = [u0, u1, u1, u0], VV = [v0, v0, v1, v1]; for (let i = 0; i < 4; i++) { const j = b + i * 6, J = B + i * 24; f32[j] = x + X[i] * c - Y[i] * q; f32[j + 1] = y + X[i] * q + Y[i] * c; f32[j + 2] = U[i]; f32[j + 3] = VV[i]; u8[J + 16] = cl[0]; u8[J + 17] = cl[1]; u8[J + 18] = cl[2]; u8[J + 19] = al; u8[J + 20] = 255 * (o.flash || 0); u8[J + 21] = f[6] * 85; u8[J + 22] = o.add ? 255 : 0; } G.n++; };
+  const X = [x0, x1, x1, x0], Y = [y0, y0, y1, y1], U = [u0, u1, u1, u0], VV = [v0, v0, v1, v1]; for (let i = 0; i < 4; i++) { const j = b + i * 6, J = B + i * 24; f32[j] = x + X[i] * c - Y[i] * q; f32[j + 1] = y + X[i] * q + Y[i] * c; f32[j + 2] = U[i]; f32[j + 3] = VV[i]; u8[J + 16] = cl[0]; u8[J + 17] = cl[1]; u8[J + 18] = cl[2]; u8[J + 19] = al; u8[J + 20] = 255 * (o.flash || 0); u8[J + 21] = f[6] * 85; u8[J + 22] = o.add ? 255 : 0; u8[J + 23] = o.solid ? 255 : 200 * (o.gray || 0); } G.n++; };
 const WH = [255, 255, 255], NO = {};
 G.num = (t, x, y, s, o = {}) => { t = String(t); let w = 0; for (const c of t) w += (at.f['n_' + c] || [0, 0, 20])[2] - 9; let q = x - w * s / at.k / 2; for (const c of t) { const f = at.f['n_' + c]; if (!f) continue; const a = (f[2] - 9) * s / at.k; G.draw('n_' + c, q + a / 2, y, s, { ...o, mid: 1 }); q += a; } };
 G.ground = (s, t, hero, night) => { const S = G.scale(), c = [G.cam.x, G.cam.y, G.vw / 2 / S, G.vh / 2 / S]; G.c = c; gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.BLEND); const F2 = s.K === 'esil', Pp = F2 ? P3 : s.K === 'mars' ? P4 : P1; gl.useProgram(Pp.p); gl.bindVertexArray(G.quad); const u = Pp.u;
