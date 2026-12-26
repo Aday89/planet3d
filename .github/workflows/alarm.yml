@@ -1,0 +1,37 @@
+# PLAN ET: «Дабыл» дерегін күніне 4 рет жаңартады.
+# Ашық NOAA деректерін (спутник пен GFS болжамы) оқып, alarm.json файлын alarm-data тармағына жазады.
+# Құпия кілт керек емес. Сайт тармағына ештеңе жазбайды.
+name: alarm-data
+on:
+  schedule:
+    - cron: '40 5,11,17,23 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: alarm-data
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Есептеу
+        run: |
+          set -euo pipefail
+          raw="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}"
+          curl -fsSL "$raw/tools/alarm.py" -o alarm.py
+          curl -fsSL "$raw/game/kz.json" -o kz.json
+          python3 -m venv v
+          v/bin/pip install -q numpy==2.4.0 h5py==3.16.0 eccodes==2.51.0 eccodeslib==2.50.2.38
+          v/bin/python alarm.py kz.json alarm.json
+          python3 -c "import json;j=json.load(open('alarm.json'));assert j['run'] and isinstance(j['a'],list)"
+      - name: alarm-data тармағына жазу
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir o && cp alarm.json o/ && cd o
+          git init -q -b alarm-data
+          git add alarm.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Дабыл дерегі: $(date -u +%FT%H:%MZ)"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" alarm-data

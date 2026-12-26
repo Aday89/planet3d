@@ -17,3 +17,4 @@
 - Түстер: Sentinel-2, ESA WorldCover 2021. Бедер: Copernicus DEM.
 - Спутник орбиталары мен ауа райы: беттегі «Дерек» бөлімін қараңыз ([Open-Meteo](https://open-meteo.com), CelesTrak деректері). Есептеу: [satellite.js](https://github.com/shashwatak/satellite-js) (MIT).
 - QR: qrcode-generator (MIT).
+- Дабыл дерегі: `tools/alarm.py` NOAA-20, NOAA-21 спутниктері (VIIRS) мен GFS болжамының ашық деректерінен есептейді. `.github/workflows/alarm.yml` оны күніне 4 рет `alarm-data` тармағындағы `alarm.json` файлына жазады. Бұл ойынға арналған, ресми ескерту емес.
