@@ -3,7 +3,7 @@
 <script id="ver">
 // Телефон ескі бетті сақтап қалса, жаңасын өзі ашады. Шайқас үстінде не бірге ойнағанда ешқашан қайта жүктемейді
 (function () {
-const V = 28, idle = () => { if (window.Net && Net.n) return false; const t = document.getElementById('title'); return !t || !!document.getElementById('load') || t.classList.contains('on'); };
+const V = 29, idle = () => { if (window.Net && Net.n) return false; const t = document.getElementById('title'); return !t || !!document.getElementById('load') || t.classList.contains('on'); };
 async function check() { try { const r = await fetch('v.json?' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.json()).v; if (!(v > V) || !idle() || sessionStorage.getItem('ver') === String(v)) return; sessionStorage.setItem('ver', v); const q = new URLSearchParams(location.search); q.set('v', v); location.replace(location.pathname + '?' + q + location.hash); } catch {} }
 check(); document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); }); addEventListener('pageshow', e => { if (e.persisted) check(); });
 })();
@@ -232,9 +232,9 @@ E.done = () => { up = 0; box.remove(); };
 addEventListener('error', e => { if (up && e.message) E.fail(e.message + ' ' + String(e.filename || '').split('/').pop() + ':' + e.lineno); });
 addEventListener('unhandledrejection', e => { if (up) E.fail(e.reason && e.reason.message || e.reason); });
 setInterval(() => { if (up) sm.textContent = performance.now() - last > 6000 ? tx('Интернет баяу сияқты, күте тұр.', 'The connection seems slow, please wait.') : ''; }, 1000);
-const js = [['text.js', 12151], ['land.js', 61456], ['sim.js', 24677], ['shol.js', 4714], ['flood.js', 20716], ['hz.js', 33392], ['dive.js', 20041], ['orbit.js', 22249], ['cards.js', 7219], ['map.js', 39767], ['qrlib.js', 56694], ['qr.js', 3236], ['city.js', 33141], ['sky.js', 42450], ['model.js', 59716], ['ar.js', 56851], ['after.js', 13023], ['dry.js', 11332], ['pdata.js', 100251], ['tani.js', 3020], ['place.js', 24668], ['kz.js', 4955], ['mars.js', 21133], ['gfx.js', 22983], ['snd.js', 4183], ['story.js', 58194], ['fight.js', 83845], ['main.js', 109721]], tag = f => new Promise((r, j) => { const s = document.createElement('script'); s.src = f + '?v=28'; s.onload = () => r(); s.onerror = () => { s.remove(); j(Error(f)); }; document.body.appendChild(s); });
+const js = [['text.js', 12151], ['land.js', 61456], ['sim.js', 24677], ['shol.js', 4714], ['flood.js', 20716], ['hz.js', 33392], ['dive.js', 20041], ['orbit.js', 22249], ['cards.js', 7219], ['map.js', 39767], ['qrlib.js', 56694], ['qr.js', 3236], ['city.js', 33141], ['sky.js', 42450], ['model.js', 59716], ['ar.js', 56851], ['after.js', 11443], ['dry.js', 11332], ['pdata.js', 100251], ['tani.js', 3020], ['place.js', 24668], ['kz.js', 4955], ['mars.js', 21133], ['gfx.js', 22983], ['snd.js', 4183], ['story.js', 58206], ['fight.js', 84159], ['main.js', 109721]], tag = f => new Promise((r, j) => { const s = document.createElement('script'); s.src = f + '?v=29'; s.onload = () => r(); s.onerror = () => { s.remove(); j(Error(f)); }; document.body.appendChild(s); });
 for (const [f, k] of js) E.on(f, 0, k); E.on('img/boot.webp', 0, 300764);
-for (const [f] of js) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = f + '?v=28'; document.head.appendChild(l); }
+for (const [f] of js) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = f + '?v=29'; document.head.appendChild(l); }
 (async () => { for (const [f, k] of js) { for (let n = 0; ; n++) try { await tag(f); break; } catch (e) { if (n > 2) return E.fail(e.message); await wait(500 + n * 900); } if (E.err) return; E.on(f, k, k); } })();
 })();
 </script>
