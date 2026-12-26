@@ -1,8 +1,8 @@
-// QR-код: телефонның өз камерасы оқиды, ойынсыз 3D бетті сол қаладан ашады
+// QR-код: телефонның өз камерасы оқиды, ойынсыз 3D бетті (GitHub Pages) сол қаладан ашады
 (function () {
 const URL_ = 'https://aday89.github.io/planet3d/';
 // i: жердің kz.json ішіндегі орны. Сілтеме # белгісінен кейін тек әріп пен сан көтереді
-const url = i => URL_ + '#t' + i;
+const url = i => URL_ + '#t' + i; // i: «12» не екі ауылға «12-34»
 function draw(x, text, X, Y, s, ec = 'M') { const q = qrcode(0, ec); q.addData(text); q.make(); const n = q.getModuleCount(), u = s / n; x.fillStyle = '#fff'; x.fillRect(X - u * 4, Y - u * 4, s + u * 8, s + u * 8); x.fillStyle = '#000'; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (q.isDark(j, i)) x.fillRect(X + i * u - .2, Y + j * u - .2, u + .4, u + .4); return n; }
 // терезе: үлкен QR, басқа телефонмен сканерлеуге
 function show(i, name) { let d = document.querySelector('#qr'); if (!d) { const c = document.createElement('style'); c.textContent = '#qr{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:#17142bd9;padding:16px}#qr.on{display:grid}#qr>div{background:#fff4d8;border:4px solid #221c3a;border-radius:26px;padding:18px 20px 20px;text-align:center;max-width:min(420px,94vw);color:#221c3a}#qr h2{margin:0 0 2px;font-size:27px;line-height:1.15}#qr p{margin:6px 0 12px;font-size:17px;line-height:1.3}#qr img{display:block;width:min(320px,74vw);height:auto;margin:0 auto 14px;border-radius:14px;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default}'; document.head.append(c); d = document.createElement('div'); d.id = 'qr'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); document.body.append(d); d.onclick = e => { if (e.target === d) d.className = ''; }; addEventListener('keydown', e => { if (e.key === 'Escape' && d.className) { d.className = ''; e.stopImmediatePropagation(); } }, true); }
