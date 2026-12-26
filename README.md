@@ -10,6 +10,8 @@
 
 Ойын: https://aday89.github.io/planet3d/game/ (`game/` папкасы). Барлық дереккөзі ойынның ішінде жазылған.
 
+Kazakh voices: made with [elevenlabs.io](https://elevenlabs.io) (free plan, non-commercial).
+
 ## Деректер мен лицензиялар
 
 - Ғимараттар, көшелер, су, атаулар: [Overture Maps](https://overturemaps.org), © [OpenStreetMap](https://www.openstreetmap.org/copyright) қатысушылары (ODbL), Microsoft ML Buildings.
