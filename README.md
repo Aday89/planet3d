@@ -6,6 +6,10 @@
 
 **Маңызды:** басылған QR-кодтар осы нөмірлер мен осы мекенжайға сүйенеді. `kz.json` тізімінің ретін, репозиторийдің атын және иесінің атын өзгертпеңіз.
 
+## PLAN ET ойыны
+
+Ойын: https://aday89.github.io/planet3d/game/ (`game/` папкасы). Барлық дереккөзі ойынның ішінде жазылған.
+
 ## Деректер мен лицензиялар
 
 - Ғимараттар, көшелер, су, атаулар: [Overture Maps](https://overturemaps.org), © [OpenStreetMap](https://www.openstreetmap.org/copyright) қатысушылары (ODbL), Microsoft ML Buildings.
