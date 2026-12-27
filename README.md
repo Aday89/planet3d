@@ -12,6 +12,8 @@
 
 Voices: made with [elevenlabs.io](https://elevenlabs.io) (free plan, non-commercial).
 
+Аспан мен планеталар: [HYG 4.1](https://github.com/astronexus/HYG-Database) (CC BY-SA 4.0), [Astronomy Engine](https://github.com/cosinekitty/astronomy) (MIT), [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD), [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu).
+
 ## Деректер мен лицензиялар
 
 - Ғимараттар, көшелер, су, атаулар: [Overture Maps](https://overturemaps.org), © [OpenStreetMap](https://www.openstreetmap.org/copyright) қатысушылары (ODbL), Microsoft ML Buildings.
