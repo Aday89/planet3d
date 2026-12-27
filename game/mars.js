@@ -18,7 +18,7 @@ const inAir = (x, y) => hyp((x - OA.x) / OA.a, (y - OA.y) / OA.b) < .95;
 function trace(K, x, y, a, c, line) { const dt = 1 / 24; for (let i = 0; i < 260; i++) { a += c * omega(K, x, y) * dt; x += Math.cos(a) * VP * dt; y += Math.sin(a) * VP * dt; if (line && i % 2 === 0) line.push(x, y); if (inAir(x, y)) return 1; if (y < 24) return 2; if (y > H - 24) return 3; if (x < -30 || x > SX + 40) return 0; } return 0; }
 const ray = (u, k) => [u.x || SX, u.y + k * u.w, Math.PI + u.a + k * (u.f || 0), u.c];
 class Mars extends Sim {
-  constructor(seed = 1) { super(null, seed); this.K = 'mars'; this.GATES = GATES; this.setW(WAVES); this.PILES = PILES; const h = this.h; h.x = 1180; h.y = 860; h.n = 4; this.pr = []; this.str = []; this.aur = [0, 0]; this.aurN = 0; this.flash = [0, 0]; this.hits = 0; this.bent = 0; for (const p of this.pads) if (p.t === 'magnit') { p.hp = p.mx = 0; } }
+  constructor(seed = 1) { super(null, seed); this.K = 'mars'; this.GATES = GATES; this.setW(WAVES); this.PILES = PILES; const h = this.h; h.x = 1180; h.y = 860; h.n = 4; this.pr = []; this.str = []; this.aur = [0, 0]; this.aurN = 0; this.flash = [0, 0]; this.hits = 0; this.bent = 0; this.pl = root.Gfx && root.Gfx.pl || root.Qyz.pl || ''; for (const p of this.pads) if (p.t === 'magnit') { p.hp = p.mx = 0; } }
   PADS() { return PADS; }
   ground() { for (let k = 0; k < N; k++) { const x = k % GW * C + 20, y = (k / GW | 0) * C + 20, q = hyp((x - OA.x) / OA.a, (y - OA.y) / OA.b); this.g[k] = clamp((1.12 - q) * .9 + .1 * Math.sin(x * .013) * Math.sin(y * .011), 0, .9); } this.g0 = this.g.slice(); }
   fld(x, y) { return hyp((x - LK.x) / LK.a, (y - LK.y) / LK.b); } riv() { return 999; }
@@ -46,7 +46,7 @@ class Mars extends Sim {
     this.pr = this.pr.filter(p => !p.dead); for (const i of [0, 1]) this.flash[i] = Math.max(0, this.flash[i] - dt * .12); void v0; }
   // полюске жеткен бөлшектер шұғыла болып жанады: қуаты бізге жұмыс істейді
   glow(n, x) { this.aurN++; this.asar = Math.min(100, this.asar + 13); this.V = Math.min(1, this.V + .006); const L = [], b = this.en.find(e => e.type === 'kun' && e.born <= 0), h = this.h; if (b) { L.push([b.x, b.y - 80]); this.hurt(b, 175, 0, 0, 'aur'); } else for (const e of this.en.filter(e => e.born <= 0).sort((p, q) => hyp(p.x - h.x, p.y - h.y) - hyp(q.x - h.x, q.y - h.y)).slice(0, 3)) { L.push([e.x, e.y - 30]); this.hurt(e, 46, 0, 0, 'aur'); } for (let i = 0; i < 2; i++) this.items.push({ x: h.x + (this.R() - .5) * 200, y: h.y + (this.R() - .5) * 160, vx: 0, vy: 0, t: 0 }); this.e('aur', { n, x: clamp(x, 200, W - 200), L }); }
-  hurt(e, d, kx, ky, src) { if (e.type === 'kun' && src !== 'aur') { d *= .3; kx = ky = 0; } super.hurt(e, d, kx, ky, src); }
+  hurt(e, d, kx, ky, src) { if (e.type === 'kun' && src !== 'aur') { d *= .3; kx = ky = 0; } if (this.pl === 'tit') { kx *= 2; ky *= 2; } super.hurt(e, d, kx, ky, src); }
   shore(e) { const L = this.pads.filter(p => p.t === 'magnit' && p.lvl && p.hp > 0); if (!e.tgt || e.tgt.hp <= 0) { let b = 1e9; e.tgt = null; for (const p of L) { const q = hyp(p.x - e.x, p.y - e.y) * (.7 + .6 * ((e.want * 7 + p.x * .013) % 1)); if (q < b) { b = q; e.tgt = p; } } } return e.tgt ? [e.tgt.x + 26, e.tgt.y + 14] : [OA.x + OA.a * .75, OA.y + (e.want - .5) * 300]; }
   foes(dt) {
     for (const e of this.en) { if (e.dead) continue; const d = E[e.type]; e.hit = Math.max(0, e.hit - dt); e.cd -= dt; e.slow -= dt; if (e.born > 0) { e.born -= dt; continue; } e.st = 'go'; e.mv = 0; const h = this.hn(e), hd = hyp(h.x - e.x, h.y - e.y);
@@ -81,7 +81,7 @@ class Mars extends Sim {
   faint(h) { super.faint(h); this.V += .02; }
   water(dt) { this.gr = .5; this.in = this.evap = 0; if (this.phase === 'fight') this.streams(dt); else { this.kk = coils(this); for (const p of this.pr) { p.l += 9; } this.pr = []; for (const i of [0, 1]) this.flash[i] = Math.max(0, this.flash[i] - dt * .12); } if ((this.gt = (this.gt || 0) - dt) <= 0) { this.gt = .5; const f = clamp(this.V * 1.25 - .1, 0, 1.05); for (let k = 0; k < N; k++) this.g[k] += (clamp(this.g0[k] * f, 0, 1) - this.g[k]) * .16; } }
   paint(x, y, r, d) { if (d > 0) super.paint(x, y, r, d); }
-  extra(dt) { this.V = clamp(this.V, 0, 1); if (this.V <= LOSE && !this.over) { this.over = -1; this.e('lose', {}); } }
+  extra(dt) { this.V = clamp(this.V, 0, 1); if (this.V <= LOSE && !this.over) { this.over = -1; this.e('lose', {}); } if (this.pl && !this.over) root.PLN.step(this, dt); }
   step(dt, x, y) { if (this.phase === 'fight' && !this.q.length && !this.en.length && (this.str.length || this.pr.length)) this.q.push({ t: this.pt + .4, type: 'none', g: 0 }); super.step(dt, x, y); }
   // болжам: 7 сызық. Кезбенің өлшегіші осыны көрсетеді
   cast(u, n = 7) { const K = coils(this), O = []; for (let i = 0; i < n; i++) { const L = [], r = ray(u, i / (n - 1) * 2 - 1), q = trace(K, ...r, L); O.push([q, L]); } return O; }
