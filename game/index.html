@@ -3,7 +3,7 @@
 <script id="ver">
 // Телефон ескі бетті сақтап қалса, жаңасын өзі ашады. Шайқас үстінде не бірге ойнағанда ешқашан қайта жүктемейді
 (function () {
-const V = 44, idle = () => { if (window.Net && Net.n) return false; const t = document.getElementById('title'); return !t || !!document.getElementById('load') || t.classList.contains('on'); };
+const V = 45, idle = () => { if (window.Net && Net.n) return false; const t = document.getElementById('title'); return !t || !!document.getElementById('load') || t.classList.contains('on'); };
 async function check() { try { const r = await fetch('v.json?' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.json()).v; if (!(v > V) || !idle() || sessionStorage.getItem('ver') === String(v)) return; sessionStorage.setItem('ver', v); const q = new URLSearchParams(location.search); q.set('v', v); location.replace(location.pathname + '?' + q + location.hash); } catch {} }
 check(); document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); }); addEventListener('pageshow', e => { if (e.persisted) check(); });
 })();
@@ -175,6 +175,7 @@ body.ft .say,body.ft #tip,body.sy #tip{visibility:hidden}
 @media(max-height:600px) and (orientation:portrait){.sk{grid-template-columns:104px 1fr}.sd canvas{width:104px}}
 #ors{margin:0;font-size:15px;line-height:1.2;color:#cfd6ff;min-height:1.2em}#ors.on{color:#8ff0a4}#ors.bad{color:#ffc48a}@media(max-width:700px) and (orientation:portrait){#ors{text-align:center}}
 @media(max-width:700px) and (orientation:portrait){#cards{justify-content:safe center}#cards #pick{gap:10px;width:100%}#cards #pick .cd{width:100%;max-width:440px;min-height:0;height:auto;flex:none;flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;gap:14px;padding:12px 16px}#cards #pick .cd svg{width:48px;height:48px;flex:none}#cards #pick .cd div{flex:1;min-width:0}}
+@media(max-width:700px) and (orientation:portrait){#pass #pim{width:auto;max-width:88vw;height:auto;max-height:62vh;max-height:62svh}#pass #pb{gap:10px;width:100%;justify-content:center}#pass #pb .go{font-size:19px;padding:9px 18px 11px}#pass #pr{justify-items:center}}
 </style></head><body>
 <canvas id="c" data-al="Ойын алаңы|Game field"></canvas><canvas id="sp" aria-hidden="true"></canvas>
 <div id="hud">
@@ -245,9 +246,9 @@ E.done = () => { up = 0; box.remove(); };
 addEventListener('error', e => { if (up && e.message) E.fail(e.message + ' ' + String(e.filename || '').split('/').pop() + ':' + e.lineno); });
 addEventListener('unhandledrejection', e => { if (up) E.fail(e.reason && e.reason.message || e.reason); });
 setInterval(() => { if (up) sm.textContent = performance.now() - last > 6000 ? tx('Интернет баяу сияқты, күте тұр.', 'The connection seems slow, please wait.') : ''; }, 1000);
-const js = [['text.js', 11543], ['land.js', 61456], ['sim.js', 24805], ['shol.js', 4714], ['flood.js', 20716], ['hz.js', 33392], ['dive.js', 20432], ['orbit.js', 22486], ['cards.js', 7133], ['map.js', 39402], ['qrlib.js', 56694], ['qr.js', 3236], ['city.js', 33141], ['sky.js', 42450], ['model.js', 59716], ['ar.js', 56608], ['cosmos.js', 35549], ['after.js', 12376], ['dry.js', 11332], ['pdata.js', 100251], ['tani.js', 3020], ['place.js', 24668], ['kz.js', 4955], ['hd.js', 15069], ['mars.js', 21286], ['planets.js', 20374], ['guns.js', 24057], ['shop.js', 45620], ['gfx.js', 23269], ['d3.js', 58317], ['snd.js', 4959], ['story.js', 59065], ['fight.js', 85322], ['main.js', 117762]], tag = f => new Promise((r, j) => { const s = document.createElement('script'); s.src = f + '?v=44'; s.onload = () => r(); s.onerror = () => { s.remove(); j(Error(f)); }; document.body.appendChild(s); });
+const js = [['text.js', 11543], ['land.js', 61456], ['sim.js', 24805], ['shol.js', 4714], ['flood.js', 20716], ['hz.js', 33392], ['dive.js', 20432], ['orbit.js', 22486], ['cards.js', 7133], ['map.js', 39402], ['qrlib.js', 56694], ['qr.js', 3236], ['city.js', 33141], ['sky.js', 42450], ['model.js', 59716], ['ar.js', 56608], ['cosmos.js', 35549], ['after.js', 12294], ['dry.js', 11332], ['pdata.js', 100251], ['tani.js', 3020], ['place.js', 24668], ['kz.js', 4955], ['hd.js', 15069], ['mars.js', 21286], ['planets.js', 20374], ['guns.js', 24057], ['shop.js', 45620], ['gfx.js', 23269], ['d3.js', 58317], ['snd.js', 4959], ['story.js', 59065], ['fight.js', 85322], ['main.js', 116669]], tag = f => new Promise((r, j) => { const s = document.createElement('script'); s.src = f + '?v=45'; s.onload = () => r(); s.onerror = () => { s.remove(); j(Error(f)); }; document.body.appendChild(s); });
 for (const [f, k] of js) E.on(f, 0, k); { const n = /[?&]d2=1/.test(location.search) || !('DecompressionStream' in window) ? 'boot' : 'fx'; E.on(`img/${n}.webp`, 0, n === 'fx' ? 61386 : 300764); }
-for (const [f] of js) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = f + '?v=44'; document.head.appendChild(l); }
+for (const [f] of js) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = f + '?v=45'; document.head.appendChild(l); }
 (async () => { for (const [f, k] of js) { for (let n = 0; ; n++) try { await tag(f); break; } catch (e) { if (n > 2) return E.fail(e.message); await wait(500 + n * 900); } if (E.err) return; E.on(f, k, k); } })();
 })();
 </script>
