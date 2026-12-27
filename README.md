@@ -12,6 +12,8 @@
 
 Voices: made with [elevenlabs.io](https://elevenlabs.io) (free plan, non-commercial).
 
+Анық спутник суреті ойында: [Esri World Imagery](https://www.esri.com) (Powered by Esri; Esri, Vantor, Airbus, Earthstar Geographics, GIS User Community), сақталмайды.
+
 Аспан мен планеталар: [HYG 4.1](https://github.com/astronexus/HYG-Database) (CC BY-SA 4.0), [Astronomy Engine](https://github.com/cosinekitty/astronomy) (MIT), [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD), [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu).
 
 ## Деректер мен лицензиялар
