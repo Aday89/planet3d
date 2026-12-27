@@ -21,15 +21,15 @@ out vec3 vN;out vec3 vW;out vec4 vC;out vec4 vD;out vec4 vE;
 vec3 oc(vec2 e){vec3 n=vec3(e,1.-abs(e.x)-abs(e.y));if(n.z<0.)n.xy=(1.-abs(n.yx))*vec2(n.x>=0.?1.:-1.,n.y>=0.?1.:-1.);return normalize(n);}
 vec4 tf(int i){return texelFetch(Mx,ivec2(i&1023,i>>10),0);}
 void bone(int r,uint b,float w,inout vec4 a,inout vec4 c,inout vec4 d){if(w<.01)return;int i=r+int(b)*3;a+=tf(i)*w;c+=tf(i+1)*w;d+=tf(i+2)*w;}
-void main(){vec3 p=aP*K,n=oc(${k === 'o' ? 'aS' : 'aN'});
+void main(){float zs=1.;vec3 p=aP*K,n=oc(${k === 'o' ? 'aS' : 'aN'});
  if(sk>0){vec4 a=vec4(0),c=vec4(0),d=vec4(0);float w3=1.-aW.x-aW.y,m=iC.z;
   if(m<.99){int r=int(iC.x);bone(r,aB.x,aW.x*(1.-m),a,c,d);bone(r,aB.y,aW.y*(1.-m),a,c,d);bone(r,aB.z,w3*(1.-m),a,c,d);}
   if(m>.01){int r=int(iC.y);bone(r,aB.x,aW.x*m,a,c,d);bone(r,aB.y,aW.y*m,a,c,d);bone(r,aB.z,w3*m,a,c,d);}
-  vec4 q=vec4(p,1);p=vec3(dot(a,q),dot(c,q),dot(d,q));n=normalize(vec3(dot(a.xyz,n),dot(c.xyz,n),dot(d.xyz,n))+1e-6);}
+  zs=smoothstep(.04,.2,length(vec3(a.x,c.x,d.x)));vec4 q=vec4(p,1);p=vec3(dot(a,q),dot(c,q),dot(d,q));n=normalize(vec3(dot(a.xyz,n),dot(c.xyz,n),dot(d.xyz,n))+1e-6);}
  float s=sin(iA.w),co=cos(iA.w);mat2 R=mat2(co,-s,s,co);p.xz=R*p.xz;n.xz=R*n.xz;p*=iB.xyz;n=normalize(n/max(iB.xyz,.02));
  s=sin(iB.w);co=cos(iB.w);p.xy=vec2(p.x*co+p.y*s,p.y*co-p.x*s);n.xy=vec2(n.x*co+n.y*s,n.y*co-n.x*s);
  vW=p+iA.xyz;vN=n;vC=aC;vD=iD;vE=iE;gl_Position=VP*vec4(vW,1);
- ${k === 'o' ? 'vec3 c1=(VP*vec4(n,0)).xyz;vec2 e=c1.xy/px;float l=length(e);if(l>1e-5)gl_Position.xy+=e/l*px*iC.w*gl_Position.w;vec3 aw=normalize(vW-cam)*(iC.w>3.8?34.:7.)*iB.y;vec4 f=VP*vec4(vW+aw,1);gl_Position.z=f.z/f.w*gl_Position.w;' : ''}}`;
+ ${k === 'o' ? 'vec3 c1=(VP*vec4(n,0)).xyz;vec2 e=c1.xy/px;float l=length(e);if(l>1e-5)gl_Position.xy+=e/l*px*iC.w*zs*gl_Position.w;vec3 aw=normalize(vW-cam)*(iC.w>3.8?34.:7.)*iB.y;vec4 f=VP*vec4(vW+aw,1);gl_Position.z=f.z/f.w*gl_Position.w;' : ''}}`;
 const LIT = `
 uniform vec3 sun,cam,fogc,sunc,sky,gnd;uniform vec2 fogd;uniform vec4 grade;uniform sampler2DShadow Sh;uniform mat4 SM;
 float shw(vec3 w,float b){vec4 q=SM*vec4(w,1);vec3 c=q.xyz*.5+.5;c.z-=b;if(c.x<.005||c.y<.005||c.x>.995||c.y>.995||c.z>1.)return 1.;float e=1./2048.;return (texture(Sh,c+vec3(-.6,-.35,0)*e)+texture(Sh,c+vec3(.7,-.5,0)*e)+texture(Sh,c+vec3(-.4,.8,0)*e)+texture(Sh,c+vec3(.5,.6,0)*e))*.25;}
