@@ -66,8 +66,8 @@ class Sim {
   need(p) { return p.t === 'maqta' ? 0 : Math.ceil(p.c * (1 + p.lvl * .9) * (this.up.cheap ? .7 ** this.up.cheap : 1)); }
   open(p) { return p.on && (p.t === 'maqta' ? !p.lvl : p.lvl < (this.wave >= 2 ? 3 : this.wave >= 1 ? 2 : 1)); }
   plan(P) { this.next = P; }           // Шөлдің жоспары: [{g,type,n,t}]
-  start() { this.phase = 'fight'; this.pt = 0; this.q = []; const P = this.next || [];
-    for (const u of P) for (let i = 0; i < u.n; i++) this.q.push({ t: u.t + i * ((u.type === 'tuz' ? 2.2 : u.type === 'jel' ? .5 : .65) * DF().gap), g: u.g, type: u.type });
+  start() { this.phase = 'fight'; this.pt = 0; this.q = []; const P = this.next || []; root.Mind && Mind.begin(this, P);
+    for (const [ui, u] of P.entries()) for (let i = 0; i < u.n; i++) this.q.push({ pu: ui, t: u.t + i * ((u.type === 'tuz' ? 2.2 : u.type === 'jel' ? .5 : .65) * DF().gap), g: u.g, type: u.type });
     if (this.WAVES[this.wave].boss) this.q.push({ t: 5, g: P[0] ? P[0].g : 0, type: 'shol' });
     this.q.sort((a, b) => a.t - b.t); this.heat.fill(0); this.heatN = 0; this.e('wave', { n: this.wave }); }
   spawn(type, x, y) { const d = E[type], k = (1 + this.wave * .11) * DF().hp * (1 + .28 * (this.hs.length - 1)), e = { type, x, y, hp: d.hp * k, max: d.hp * k, v: d.v, r: d.r, cd: 0, slow: 0, wet: 0, fat: 0, hit: 0, st: 'go', face: 0, born: .9, id: this.R(), sum: 7 }; this.en.push(e); this.e('spawn', { e }); return e; }
@@ -146,7 +146,7 @@ class Sim {
     if (this.V <= LOSE && !this.over) { this.over = -1; this.e('lose', {}); } }
   step(dt, mx, my) { if (this.over) return; this.t += dt; this.pt += dt; this.asarT = Math.max(0, this.asarT - dt); this.crew(dt, mx, my); this.allies(dt); this.foes(dt); this.fly(dt); this.water(dt); this.extra && this.extra(dt);
     if (this.R() < dt * 5) { const i = this.R() * GW | 0, j = this.R() * GH | 0, x = i * C, y = j * C, e = Math.min(x, W - x, y, H - y); if (e < 330) this.paint(x, y, 90, -.05); }
-    if (this.phase === 'fight') { while (this.q.length && this.q[0].t <= this.pt) { const q = this.q.shift(), g = this.GATES[q.g]; this.spawn(q.type, clamp(g.x + (this.R() - .5) * 170, 30, W - 30), clamp(g.y + (this.R() - .5) * 170, 40, H - 20)); }
+    if (this.phase === 'fight') { while (this.q.length && this.q[0].t <= this.pt) { const q = this.q.shift(), g = this.GATES[q.g], ne = this.spawn(q.type, clamp(g.x + (this.R() - .5) * 170, 30, W - 30), clamp(g.y + (this.R() - .5) * 170, 40, H - 20)); if (ne && q.pu != null) ne.pu = q.pu; } root.Mind && Mind.tick(this, dt);
       if (!this.q.length && !this.en.length && this.pt > 2 && !this.over) { this.phase = 'calm'; this.pt = 0; if (this.wave === this.WAVES.length - 1) { this.over = 1; this.e('win', {}); } else { this.wave++; this.next = null; this.setPads(); this.e('clear', { n: this.wave }); } } } }
   card(k) { this.up[k]++; for (const h of this.hs) { if (k === 'heal') h.max += 45; if (k === 'shoot' || k === 'magnet') h.max = Math.max(55, h.max - 15); if (k === 'run') h.cap = Math.max(8, h.cap - 4); h.hp = h.max; } this.e('card', { c: k }); }
 }

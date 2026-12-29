@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Қазақстан қалалары 3D</title>
 <script id="ver">
-// Телефон ескі бетті сақтап қалса, жаңасын өзі ашады. Шайқас үстінде ешқашан қайта жүктемейді
+// Телефон ескі бетті сақтап қалса, жаңасын өзі ашады. Шайқас үстінде не бірге ойнағанда ешқашан қайта жүктемейді
 (function () {
-const V = 22, idle = () => { const t = document.getElementById('title'); return !t || !!document.getElementById('load') || t.classList.contains('on'); };
+const V = 23, idle = () => { if (window.Net && Net.n) return false; const t = document.getElementById('title'); return !t || !!document.getElementById('load') || t.classList.contains('on'); };
 async function check() { try { const r = await fetch('v.json?' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.json()).v; if (!(v > V) || !idle() || sessionStorage.getItem('ver') === String(v)) return; sessionStorage.setItem('ver', v); const q = new URLSearchParams(location.search); q.set('v', v); location.replace(location.pathname + '?' + q + location.hash); } catch {} }
 check(); document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); }); addEventListener('pageshow', e => { if (e.persisted) check(); });
 })();
@@ -32,5 +32,5 @@ body,#q,#nf h2,#sh .go,#qr .go{font-family:system-ui,-apple-system,"Segoe UI",Ro
 <div id="ar" class="on"><video id="av" playsinline muted aria-hidden="true"></video><canvas id="ap" aria-hidden="true"></canvas><canvas id="am" aria-label="Қаланың 3D үлгісі"></canvas><div id="ag" aria-hidden="true"></div><div id="an" aria-hidden="true"></div><p id="at" role="status">Қала жүктеліп жатыр…</p><p id="ah" role="status"></p><div id="az"></div><div id="ab"></div></div>
 <button id="lg" aria-label="English">EN</button>
 <div id="sh" role="dialog" aria-modal="true"><div></div></div>
-<script src="kz.js?v=22"></script><script src="city.js?v=22"></script><script src="sky.js?v=22"></script><script src="model.js?v=22"></script><script src="qrlib.js?v=22"></script><script src="qr.js?v=22"></script><script src="view0.js?v=22"></script><script src="ar.js?v=22"></script><script src="view.js?v=22"></script>
+<script src="kz.js?v=23"></script><script src="city.js?v=23"></script><script src="sky.js?v=23"></script><script src="model.js?v=23"></script><script src="qrlib.js?v=23"></script><script src="qr.js?v=23"></script><script src="view0.js?v=23"></script><script src="ar.js?v=23"></script><script src="view.js?v=23"></script>
 </body></html>
