@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PLAN ET: сауалнама нәтижесі</title>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<style>
+@font-face{font-family:Bal;src:url(../../font/balsamiq.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--ink:#221c3a;--mu:#5a5470;--bar:#1a78c2;--tr:#e6eef4;--au:#ffc93c}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.4 system-ui,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:22px 18px 60px}
+h1,h2,.n,button{font-family:Bal,system-ui,sans-serif;font-weight:700}h1{font-size:30px;line-height:1.1;margin:0}h2{font-size:20px;line-height:1.25;margin:0 0 12px;text-wrap:balance}
+#sum{margin:8px 0 0;color:var(--mu)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 8px}
+button{font-size:16px;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:12px;padding:8px 14px 9px;min-height:44px;cursor:pointer}button[aria-pressed=true]{background:var(--au)}
+button:focus-visible{outline:4px solid var(--bar);outline-offset:2px}
+.bar .r{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+#qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:36px 44px;margin-top:26px}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin-bottom:11px}.row b{font-variant-numeric:tabular-nums}.row b span{font-weight:400;color:var(--mu)}
+.tk{grid-column:1/-1;height:12px;background:var(--tr);border-radius:0 4px 4px 0}.tk i{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0}
+.nt{color:var(--mu);font-size:15px;margin:0 0 10px}
+#tx{margin-top:44px;display:grid;gap:30px}#tx ul{margin:0;padding:0;list-style:none}#tx li{padding:9px 0;border-top:1px solid #cfd6de;overflow-wrap:anywhere}#tx small{color:var(--mu);font-size:15px;display:block}
+#msg{font-size:19px;max-width:34em}[hidden]{display:none!important}
+@media print{.bar{display:none}section{break-inside:avoid}.tk,.tk i{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style></head><body><main>
+<h1>Оқушылар пікірі</h1><p id="sum"></p>
+<p id="msg" role="status">Жауаптар жүктеліп жатыр...</p>
+<div id="all" hidden><div class="bar"><span id="fl" class="bar" style="margin:0" role="group" aria-label="Құрылғы бойынша сүзу"></span><span class="r"><button id="re">Жаңарту</button><button id="csv">Кестені жүктеу (CSV)</button></span></div>
+<div id="qs"></div><div id="tx"></div></div>
+</main>
+<script src="../q.js?v=1"></script>
+<script>
+const $ = s => document.querySelector(s), el = (t, p, ...c) => { const e = Object.assign(document.createElement(t), p); e.append(...c); return e; };
+let D = [], dev = '';
+const F = [['', 'Бәрі'], ['a', 'iPhone'], ['b', 'Android'], ['c', 'Планшет'], ['d', 'Компьютер']];
+const fmt = t => new Date(t).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const words = (q, v) => [...v].map(c => q.o[L_.indexOf(c)]).join('; ');
+function msg(t) { $('#msg').textContent = t; $('#msg').hidden = !t; $('#all').hidden = !!t; if (t) $('#sum').textContent = ''; }
+async function load() {
+  const key = decodeURIComponent(location.hash.slice(1)); if (!key) return msg('Сілтеме толық емес. Өзіңізге берілген нәтиже сілтемесін соңына дейін көшіріп ашыңыз.');
+  try {
+    const r = await fetch(`${DB}/pikir.json?orderBy=${encodeURIComponent(JSON.stringify(key))}`, { cache: 'no-store' });
+    if (r.status === 401 || r.status === 403) return msg('База жауаптарды ашпады. Firebase-ке жаңа ереже әлі қойылмаған не сілтеменің соңы қате.');
+    if (!r.ok) return msg(`База жауап бермеді (${r.status}). Біраздан кейін бетті қайта ашыңыз.`);
+    D = Object.values(await r.json() || {}).sort((a, b) => a.t - b.t);
+    if (!D.length) return msg('Әзірге жауап жоқ. Оқушылар сауалнаманы жібергенде, жиынтығы осында шығады.');
+    msg(''); draw();
+  } catch { msg('Базаға қосылу мүмкін болмады. Интернетті тексеріп, бетті қайта ашыңыз.'); }
+}
+function draw() {
+  $('#fl').replaceChildren(...F.filter(([c]) => !c || D.some(d => d.d === c)).map(([c, t]) => { const b = el('button', { type: 'button', onclick: () => { dev = c; draw(); } }, `${t}: ${c ? D.filter(d => d.d === c).length : D.length}`); b.setAttribute('aria-pressed', dev === c); return b; }));
+  const A = dev ? D.filter(d => d.d === dev) : D, n = A.length;
+  $('#sum').textContent = `Жауап саны: ${n}. Оның ішінде оқушылар: ${A.filter(d => d.g !== 'e').length}. Соңғы жауап: ${n ? fmt(A[n - 1].t) : '-'}.`;
+  $('#qs').replaceChildren(...Q.map(q => { const s = el('section', {}, el('h2', {}, q.q)); if (q.multi) s.append(el('p', { className: 'nt' }, 'Бірнеше жауап таңдауға болады, сондықтан қосындысы 100%-дан асуы мүмкін.')); if (q.k === 'm') s.append(el('p', { className: 'nt' }, 'Бұл ниет қана, нақты сатып алу емес.'));
+    const n = A.filter(d => d[q.k]).length; if (n < A.length) s.append(el('p', { className: 'nt' }, `Бұл сұраққа жауап бергендер: ${n}. Ойыны ашылмаған оқушыдан сұралмайды.`));
+    q.o.forEach((t, i) => { const c = A.filter(d => (d[q.k] || '').includes(L_[i])).length, p = n ? Math.round(c / n * 100) : 0, b = el('i', {}); b.style.width = (n ? c / n * 100 : 0) + '%'; s.append(el('div', { className: 'row' }, el('span', {}, t), el('b', {}, `${c} `, el('span', {}, `(${p}%)`)), el('div', { className: 'tk' }, b))); }); return s; }));
+  const list = (h, k) => { const it = A.filter(d => d[k]); return it.length ? [el('section', {}, el('h2', {}, h), el('ul', {}, ...it.map(d => el('li', {}, d[k], el('small', {}, [words(Q[0], d.g), /^\d/.test(words(Q[0], d.g)) && d.g !== 'a' ? ' сынып' : '', ', ', words(Q[1], d.d), d.dm && k !== 'dm' ? ` (${d.dm})` : ''].join(''))))))] : []; };
+  $('#tx').replaceChildren(...list(LAST.q, LAST.k), ...list('Қандай ақау болды?', 'bt'), ...list('Телефон модельдері', 'dm'));
+}
+$('#re').onclick = load;
+$('#csv').onclick = () => {
+  // = + - @ белгісінен басталған мәтінді Excel формула деп оқымауы үшін алдына ' қойылады
+  const c = v => '"' + String(v ?? '').replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""') + '"', H = ['Уақыты'], K = [d => fmt(d.t)];
+  for (const q of Q) { H.push(q.q); K.push(d => words(q, d[q.k] || '')); if (q.text) { H.push(q.text.k === 'dm' ? 'Телефон моделі' : 'Ақау сипаттамасы'); K.push(d => d[q.text.k]); } }
+  H.push(LAST.q); K.push(d => d[LAST.k]);
+  const u = URL.createObjectURL(new Blob(['\ufeff' + [H.map(c), ...D.map(d => K.map(f => c(f(d))))].map(r => r.join(';')).join('\r\n')], { type: 'text/csv' }));
+  el('a', { href: u, download: 'plan-et-pikir.csv' }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+};
+addEventListener('hashchange', load); load();
+</script></body></html>

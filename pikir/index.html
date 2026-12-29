@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>PLAN ET: пікіріңді айт</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:Bal;src:url(../font/balsamiq.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--ink:#221c3a;--sky:#bfe8fb;--au:#ffc93c;--cr:#fff4d8;--qy:#b3261e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--sky);color:var(--ink);font:700 18px/1.35 Bal,system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 18px max(40px,env(safe-area-inset-bottom))}
+header{display:grid;grid-template-columns:1fr 128px;align-items:end;gap:4px}
+header img{width:128px;height:128px;object-fit:contain}
+h1{margin:0;font-size:34px;line-height:1.08;text-wrap:balance}
+.lead{margin:12px 0 18px}
+.go{display:block;width:100%;font:inherit;font-size:22px;color:var(--ink);background:var(--au);border:4px solid var(--ink);border-radius:20px;padding:13px 18px 15px;text-align:center;text-decoration:none;box-shadow:0 5px 0 var(--ink);cursor:pointer}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}.go:disabled{opacity:.6}
+.go.w{background:#fff}
+fieldset{border:0;margin:0;padding:34px 0 0;min-width:0;scroll-margin-top:6px}
+legend{padding:0;float:left;width:100%;font-size:23px;line-height:1.2;margin-bottom:12px;text-wrap:balance}
+legend small,.lab{display:block;font-size:16px;line-height:1.3;margin-top:4px;color:#3d3657}
+.op{clear:both;display:grid;gap:9px}
+label.o{position:relative;display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 14px;background:#fff;border:3px solid var(--ink);border-radius:14px;cursor:pointer}
+label.o img{width:44px;height:44px;object-fit:contain;margin:-4px 0 -4px auto}
+label.o input{appearance:none;-webkit-appearance:none;flex:none;margin:0;width:24px;height:24px;border:3px solid var(--ink);border-radius:50%;background:#fff}
+label.o input[type=checkbox]{border-radius:6px}
+label.o:has(input:checked){background:var(--au)}
+label.o input:checked{background:var(--ink);box-shadow:inset 0 0 0 4px #fff}
+label.o:has(input:focus-visible),.go:focus-visible,textarea:focus-visible,input[type=text]:focus-visible{outline:4px solid #1463a5;outline-offset:2px}
+input[type=text],textarea{width:100%;font:inherit;font-size:18px;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:14px;padding:12px 14px;margin-top:6px}
+textarea{min-height:110px;resize:vertical;display:block}
+.lab{margin-top:14px}
+.miss legend{color:var(--qy)}.miss legend:after{content:"Жауабын таңда";display:block;font-size:16px;margin-top:4px}
+#err{margin:18px 0 0;padding:12px 14px;background:#fff;border:3px solid var(--qy);border-radius:14px;color:var(--qy)}
+#send{margin-top:28px}
+#test{margin:0 0 16px;padding:10px 14px;background:var(--ink);color:#fff;border-radius:14px}
+#done{text-align:center;padding-top:24px}#done img{width:220px;height:220px;object-fit:contain}#done h1{margin:4px 0 10px}#done .go{margin-top:16px}
+[hidden]{display:none!important}
+</style></head><body><main>
+<p id="test" hidden>Сынақ режимі: жауап ешқайда жіберілмейді.</p>
+<form id="f" novalidate>
+<header><h1>Ойынды ойна да, пікіріңді айт</h1><img src="../game/img/s_tam.webp" alt="" width="128" height="128"></header>
+<p class="lead">Алдымен PLAN ET ойынын 10 минуттай ойна. Сосын осы бетке қайтып келіп, 10 сұраққа жауап бер. Атың сұралмайды, қаламасаң толтырмауға болады.</p>
+<a class="go w" href="../game/" target="_blank" rel="noopener">Ойынды ашу</a>
+<div id="qs"></div>
+<p id="err" role="alert" hidden></p>
+<button class="go" id="send">Жауапты жіберу</button>
+</form>
+<section id="done" hidden><img src="../game/img/s_ais.webp" alt=""><h1 tabindex="-1">Рақмет!</h1><p id="dt">Жауабың жіберілді.</p><a class="go" href="../game/">Тағы ойнау</a><button class="go w" id="again" type="button">Осы телефоннан басқа оқушы толтырады</button></section>
+</main>
+<script src="q.js?v=1"></script>
+<script>
+const $ = s => document.querySelector(s), f = $('#f'), test = /synaq/.test(location.hash + location.search);
+const el = (t, p, ...c) => { const e = Object.assign(document.createElement(t), p); e.append(...c); return e; };
+const mem = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
+$('#test').hidden = !test;
+const textBox = (k, n, l, area) => el('label', { className: 'lab' }, l, el(area ? 'textarea' : 'input', area ? { name: k, maxLength: n } : { name: k, maxLength: n, type: 'text', autocomplete: 'off' }));
+for (const q of Q) {
+  const lg = el('legend', {}, q.q); if (q.multi) lg.append(el('small', {}, 'Бірнешеуін таңдауға болады'));
+  const op = el('div', { className: 'op' });
+  q.o.forEach((t, i) => { const o = el('label', { className: 'o' }, el('input', { type: q.multi ? 'checkbox' : 'radio', name: q.k, value: L_[i] }), el('span', {}, t)); if (q.img && q.img[i]) o.append(el('img', { src: `../game/img/${q.img[i]}.webp`, alt: '', loading: 'lazy' })); op.append(o); });
+  const fs = el('fieldset', { id: 'q_' + q.k }, lg, op); if (q.text) fs.append(textBox(q.text.k, q.text.n, q.text.l));
+  $('#qs').append(fs);
+}
+$('#qs').append(el('fieldset', {}, el('legend', {}, LAST.q, el('small', {}, 'Міндетті емес. Атыңды, телефон нөміріңді жазба.')), Object.assign(el('textarea', { name: LAST.k, maxLength: LAST.n }), { ariaLabel: LAST.q })));
+
+const pick = k => [...f.querySelectorAll(`[name=${k}]:checked`)].map(e => e.value).join('');
+const read = () => { const a = {}; for (const q of Q) { a[q.k] = pick(q.k); if (q.text) a[q.text.k] = f.elements[q.text.k].value.trim(); } a[LAST.k] = f.elements[LAST.k].value.trim(); return a; };
+function sync() { const sk = SKIP({ p: pick('p') }); for (const q of Q) $('#q_' + q.k).hidden = sk.includes(q.k); for (const q of Q) if (q.text && q.text.hide) f.elements[q.text.k].parentNode.hidden = q.text.hide.some(i => pick(q.k).includes(L_[i])) || !pick(q.k); }
+// Ойынға кетіп, қайтып келгенде жауап жоғалмауы үшін
+const keep = () => mem.set('pikir_draft', JSON.stringify(read()));
+try { const d = JSON.parse(mem.get('pikir_draft') || '{}'); for (const k in d) for (const e of f.querySelectorAll(`[name=${k}]`)) if (/radio|checkbox/.test(e.type)) e.checked = d[k].includes(e.value); else e.value = d[k]; } catch {}
+sync();
+f.addEventListener('input', e => {
+  const q = Q.find(q => q.k === e.target.name);
+  if (q && q.solo && e.target.checked) { const solo = i => q.solo.includes(L_.indexOf(i)); for (const o of f.querySelectorAll(`[name=${q.k}]`)) if (o !== e.target && (solo(e.target.value) || solo(o.value))) o.checked = false; }
+  if (q) $('#q_' + q.k).classList.remove('miss');
+  sync(); keep();
+});
+const newId = () => [...crypto.getRandomValues(new Uint8Array(20))].map(b => (b % 36).toString(36)).join('');
+const fail = t => { $('#err').textContent = t; $('#err').hidden = !t; };
+function done() { f.hidden = true; $('#done').hidden = false; if (test) $('#dt').textContent = 'Сынақ аяқталды, жауап жіберілген жоқ.'; scrollTo(0, 0); $('#done h1').focus({ preventScroll: true }); }
+f.addEventListener('submit', async e => {
+  e.preventDefault(); fail('');
+  const a = read(), sk = SKIP(a), miss = Q.filter(q => !a[q.k] && !sk.includes(q.k)); for (const k of sk) a[k] = '';
+  for (const q of Q) $('#q_' + q.k).classList.toggle('miss', miss.includes(q));
+  if (miss.length) return $('#q_' + miss[0].k).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  for (const q of Q) if (q.text && f.elements[q.text.k].parentNode.hidden) a[q.text.k] = '';
+  for (const k in a) if (!a[k]) delete a[k];
+  if (test) return done();
+  // Нөмір сақталады: байланыс үзіліп, қайта жіберілсе, бір жауап екі рет саналмайды
+  const id = mem.get('pikir_id') || window.id_ || newId(); window.id_ = id; mem.set('pikir_id', id);
+  const b = $('#send'); b.disabled = true; b.textContent = 'Жіберіліп жатыр...';
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
+  try {
+    const r = await fetch(`${DB}/pikir/${id}.json`, { method: 'PUT', body: JSON.stringify({ ...a, t: { '.sv': 'timestamp' } }), signal: c.signal });
+    if (r.ok) { mem.set('pikir_done', '1'); mem.set('pikir_draft', null); done(); }
+    else fail(r.status === 401 || r.status === 403 ? 'Сауалнама әлі жауап қабылдамай тұр. Мұғаліміңе не ұйымдастырушыға айт. Жауаптарың осы телефонда сақталды.' : 'Жауап жіберілмеді. Біраздан кейін «Жауапты жіберу» батырмасын қайта бас.');
+  } catch { fail('Интернет байланысы жоқ сияқты. Жауаптарың сақталды, байланысты тексеріп, «Жауапты жіберу» батырмасын қайта бас.'); }
+  clearTimeout(t); b.disabled = false; b.textContent = 'Жауапты жіберу';
+});
+$('#again').onclick = () => { for (const k of ['pikir_id', 'pikir_done', 'pikir_draft']) mem.set(k, null); location.reload(); };
+if (mem.get('pikir_done') && !test) { done(); $('#dt').textContent = 'Бұл телефоннан жауап жіберілген.'; }
+</script></body></html>
